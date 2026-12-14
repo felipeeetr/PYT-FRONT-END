@@ -1,43 +1,46 @@
-# Periódico Digital Frontend
+# Periódico Digital
 
-Proyecto académico de frontend desarrollado con Angular para simular un periódico digital con noticias de educación, tecnología, turismo y comercio.
+Aplicación web desarrollada con Angular y TypeScript que simula un periódico digital. Organiza noticias de educación, tecnología, turismo y comercio mediante una interfaz con navegación por rutas, filtros, favoritos y gestión de publicaciones.
 
-## Descripción general
+## Tecnologías
 
-La aplicación permite:
+- **Angular 22:** framework de desarrollo frontend.
+- **TypeScript:** lógica, modelos y tipado de la aplicación.
+- **HTML:** estructura de las vistas.
+- **CSS:** estilos y presentación.
+- **localStorage:** persistencia local de noticias y favoritos.
+- **GitHub Actions:** automatización del despliegue en GitHub Pages.
 
-- visualizar noticias en una interfaz tipo periódico
-- navegar entre distintas páginas mediante rutas
-- ver el detalle completo de cada noticia
-- guardar noticias como favoritas
-- gestionar una pequeña lista de noticias
-- contactar al periódico mediante un formulario
+## Funcionalidades
 
-## Tecnologías usadas
+- Portada con noticias principales, destacadas y recientes.
+- Listado de noticias con búsqueda y filtros por categoría.
+- Vista de detalle de cada publicación.
+- Gestión de noticias favoritas.
+- Creación y eliminación de noticias.
+- Formulario de contacto con validaciones.
+- Persistencia local de publicaciones y favoritos.
+- Búsqueda que ignora mayúsculas y tildes.
 
-- Angular 22 (componentes standalone, control flow `@if`/`@for`, signals)
-- TypeScript
-- HTML
-- CSS
-- localStorage para persistencia de favoritos y noticias
+## Arquitectura y organización
 
-## Estructura del proyecto
+La aplicación está organizada mediante componentes reutilizables, páginas, modelos, servicios y utilidades.
 
-```bash
+```text
 PYT-FRONT-END/
 ├── public/
 │   └── favicon.ico
 ├── src/
 │   ├── app/
-│   │   ├── components/          # Componentes reutilizables
-│   │   │   ├── category-filter/ # Filtro de categorías con two-way binding propio
+│   │   ├── components/
+│   │   │   ├── category-filter/
 │   │   │   ├── footer/
 │   │   │   ├── header/
-│   │   │   └── news-card/       # Tarjeta de noticia (@Input + @Output)
+│   │   │   └── news-card/
 │   │   ├── models/
-│   │   │   ├── noticia.ts       # Interfaz Noticia y lista CATEGORIAS
-│   │   │   └── site-info.ts     # Marca, datos de contacto y menú (fuente única)
-│   │   ├── pages/               # Una carpeta por ruta
+│   │   │   ├── noticia.ts
+│   │   │   └── site-info.ts
+│   │   ├── pages/
 │   │   │   ├── contacto/
 │   │   │   ├── detalle-noticia/
 │   │   │   ├── favoritos/
@@ -47,166 +50,126 @@ PYT-FRONT-END/
 │   │   ├── services/
 │   │   │   └── noticias.service.ts
 │   │   ├── utils/
-│   │   │   └── texto.ts         # normalizarTexto (minúsculas y sin tildes)
-│   │   ├── app.config.ts        # Router, idioma es-CO y manejo de errores
+│   │   │   └── texto.ts
+│   │   ├── app.config.ts
 │   │   ├── app.routes.ts
-│   │   ├── app.ts / app.html / app.css  # Componente raíz
+│   │   ├── app.ts
+│   │   ├── app.html
+│   │   └── app.css
 │   ├── index.html
 │   ├── main.ts
-│   └── styles.css               # Estilos globales
+│   └── styles.css
+├── .github/
+│   └── workflows/
 ├── angular.json
 ├── package.json
 └── tsconfig.json
 ```
 
-Cada componente tiene sus tres archivos: `.ts` (lógica), `.html` (plantilla) y `.css` (estilos encapsulados).
+### Responsabilidades principales
 
-## Rutas
-
-| Ruta                   | Componente                   | Descripción                                                                 |
-| ---------------------- | ---------------------------- | --------------------------------------------------------------------------- |
-| `/`                    | `HomeComponent`              | Portada con noticia principal, destacadas y recientes                       |
-| `/noticias`            | `NoticiasComponent`          | Listado con filtro por categoría y buscador (acepta `?categoria=Educación`) |
-| `/detalle-noticia/:id` | `DetalleNoticiaComponent`    | Contenido completo de una noticia                                           |
-| `/favoritos`           | `FavoritosComponent`         | Noticias guardadas por el usuario                                           |
-| `/contacto`            | `ContactoComponent`          | Formulario de contacto con validaciones                                     |
-| `/gestionar-noticias`  | `GestionarNoticiasComponent` | Crear y eliminar noticias                                                   |
-| `/inicio`              | —                            | Redirige a `/`                                                              |
-| `**`                   | —                            | Cualquier otra ruta redirige al inicio                                      |
-
-## Componentes y comunicación entre ellos
-
-```
-App ──[siteInfo]/[navItems]──▶ HeaderComponent, FooterComponent        (@Input)
-Home / Noticias / Favoritos ──[noticia]──▶ NewsCardComponent           (@Input)
-NewsCardComponent ──(favoritoCambiado)──▶ FavoritosComponent           (@Output)
-NoticiasComponent ◀──[(seleccionada)]──▶ CategoryFilterComponent       (@Input + @Output = two-way)
-```
+| Elemento | Función |
+|---|---|
+| `components/` | Componentes reutilizables de interfaz. |
+| `pages/` | Páginas asociadas a las rutas de la aplicación. |
+| `models/` | Interfaces y estructuras de datos. |
+| `services/` | Centralización de la lógica de noticias y persistencia. |
+| `utils/` | Funciones auxiliares para el procesamiento de texto. |
+| `app.routes.ts` | Configuración de navegación. |
+| `app.config.ts` | Configuración global de la aplicación. |
 
 ## Conceptos de Angular aplicados
 
-| Concepto                             | Ejemplo                                                             | Dónde                                                  |
-| ------------------------------------ | ------------------------------------------------------------------- | ------------------------------------------------------ |
-| Interpolación                        | `{{ noticia.titulo }}`                                              | Plantillas de componentes y páginas                    |
-| Property binding                     | `[src]="noticia.imagen"`, `[routerLink]="..."`                      | `news-card.component.html`, `home.component.html`      |
-| Event binding                        | `(click)="toggleFavorito($event)"`, `(ngSubmit)="guardarNoticia()"` | `news-card`, `gestionar-noticias`, `contacto`          |
-| Two-way binding (ngModel)            | `[(ngModel)]="searchTerm"`                                          | `noticias.component.html`                              |
-| Two-way binding entre componentes    | `[(seleccionada)]="categoriaSeleccionada"`                          | `noticias.component.html` + `category-filter`          |
-| Class binding                        | `[class.active]="isFavorite"`, `[class]="categoriaClass"`           | `news-card`, `category-filter`, `detalle-noticia`      |
-| Attribute binding                    | `[attr.aria-pressed]="isFavorite"`                                  | `news-card`, `category-filter`                         |
-| `@Input` (padre → hijo)              | `@Input() noticia`, `@Input() siteInfo`                             | `news-card`, `header`, `footer`, `category-filter`     |
-| `@Output` (hijo → padre)             | `@Output() favoritoCambiado`                                        | `news-card` → `favoritos`                              |
-| Control flow                         | `@if`, `@for ... track`, `@empty`, `@else`                          | Todas las páginas                                      |
-| Pipes                                | `{{ noticia.fecha \| date: 'longDate' }}` en español                | `news-card`, `home`, `detalle-noticia`                 |
-| Formularios reactivos                | `FormBuilder`, `Validators`, mensajes de error                      | `contacto`, `gestionar-noticias`                       |
-| Servicio + inyección de dependencias | `inject(NoticiasService)`                                           | Páginas y `news-card` (Contacto inyecta `FormBuilder`) |
-| Routing                              | rutas con parámetros, query params y `title`                        | `app.routes.ts`, `detalle-noticia`, `noticias`         |
-| Signals                              | `currentDate = signal(...)`                                         | `header.component.ts`                                  |
+- Componentes standalone.
+- Angular Router con rutas y parámetros.
+- Signals para gestión reactiva de estado.
+- Interpolación y property binding.
+- Event binding y two-way binding.
+- Comunicación entre componentes mediante `@Input` y `@Output`.
+- Formularios reactivos con `FormBuilder` y `Validators`.
+- Control flow mediante `@if`, `@for`, `@empty` y `@else`.
+- Pipes para presentación de fechas.
+- Servicios e inyección de dependencias mediante `inject()`.
 
-## Funcionalidad principal
+## Navegación
 
-### 1. Inicio
+| Ruta | Funcionalidad |
+|---|---|
+| `/` | Portada del periódico. |
+| `/noticias` | Listado, búsqueda y filtros por categoría. |
+| `/detalle-noticia/:id` | Detalle de una publicación. |
+| `/favoritos` | Noticias guardadas. |
+| `/contacto` | Formulario de contacto. |
+| `/gestionar-noticias` | Creación y eliminación de publicaciones. |
+| `/inicio` | Redirección a la portada. |
 
-Muestra la portada del periódico con la noticia principal, las destacadas y las más recientes. Si no hay destacadas, usa la noticia más reciente como portada.
+## Servicios y persistencia
 
-### 2. Noticias
+`NoticiasService` centraliza las operaciones relacionadas con las publicaciones:
 
-Lista todas las noticias, con filtro por categoría (incluida "General") y buscador que ignora mayúsculas y tildes. Si no hay resultados, permite limpiar los filtros.
+- Carga de noticias iniciales.
+- Consulta de publicaciones por identificador.
+- Creación y eliminación de noticias.
+- Gestión de favoritos.
+- Obtención de noticias destacadas.
+- Almacenamiento de información en `localStorage`.
 
-### 3. Detalle de noticia
+Los datos se conservan en el navegador incluso después de recargar la página.
 
-Permite abrir una noticia específica y mostrar su contenido completo con más información.
+## Instalación y ejecución
 
-### 4. Favoritos
+**Requisitos:**
+- Node.js compatible con la versión de Angular del proyecto.
+- npm.
 
-Muestra las noticias marcadas como favoritas. Al quitar una, la lista se actualiza al instante gracias al `@Output` de la tarjeta.
-
-### 5. Contacto
-
-Incluye un formulario de contacto con validación y los datos de contacto del periódico.
-
-### 6. Gestión de noticias
-
-Permite agregar noticias (con mensajes de validación por campo) y eliminarlas (con confirmación).
-
-## Servicios y lógica
-
-### NoticiasService
-
-Es el servicio central del proyecto. Se encarga de:
-
-- cargar noticias iniciales
-- guardar información en localStorage
-- agregar nuevas noticias
-- eliminar noticias existentes
-- marcar o quitar favoritos
-- consultar noticias por ID
-- obtener noticias destacadas
-
-## Instalación
-
-1. Clona el repositorio:
+Clonar el repositorio:
 
 ```bash
-git clone <url-del-repositorio>
+git clone https://github.com/felipeeetr/PYT-FRONT-END.git
 cd PYT-FRONT-END
 ```
 
-2. Instala dependencias:
+Instalar dependencias:
 
 ```bash
 npm install
 ```
 
-3. Ejecuta la aplicación:
+Iniciar el servidor de desarrollo:
 
 ```bash
 npm start
 ```
 
-La app queda disponible en:
+Abrir en el navegador:
 
-```bash
+```text
 http://localhost:4200/
 ```
 
-## Compilar proyecto
+## Compilación
+
+Generar la compilación de producción:
 
 ```bash
 npm run build
 ```
 
-## Scripts disponibles
+Otros scripts disponibles:
 
 ```bash
-npm start        # servidor de desarrollo en http://localhost:4200
-npm run build    # compilación de producción en dist/
-npm run watch    # compilación continua en modo desarrollo
-npm run format   # formatea el código con Prettier
+npm run watch
+npm run format
 ```
 
-## Observaciones
+## Despliegue
 
-- Los favoritos se guardan en el navegador con `localStorage`, por lo que se mantienen aunque recargues la página.
-- La fecha del encabezado se actualiza automáticamente según la fecha actual del sistema.
-- Las noticias creadas o eliminadas también se guardan en `localStorage`. Para volver a las noticias de ejemplo, borra las claves `periodico_noticias` y `periodico_favoritos` desde las herramientas del navegador (Application → Local Storage).
-- Las fechas se muestran en español (locale `es-CO`, registrado en `app.config.ts`).
-- El proyecto está pensado como una base sencilla, clara y apropiada para un trabajo académico de frontend.
+La aplicación se publica mediante **GitHub Actions** en GitHub Pages.
 
-## Despliegue en GitHub Pages
+**Demo:** https://felipeeetr.github.io/PYT-FRONT-END/
 
-La app se publica en **https://felipeeetr.github.io/PYT-FRONT-END/** mediante GitHub Actions
-(`.github/workflows/deploy-pages.yml`). Cada push a `main`:
+El flujo automatizado se ejecuta al realizar cambios en la rama `main`, instala las dependencias, compila la aplicación y publica los archivos generados.
 
-1. instala dependencias con `npm ci`;
-2. compila con `ng build --base-href /PYT-FRONT-END/` (la app vive en esa subruta);
-3. copia `index.html` como `404.html` para que recargar rutas como `/noticias` funcione;
-4. publica `dist/pyt-front-end/browser` en GitHub Pages.
+## Contexto
 
-Configuración necesaria (una sola vez, la hace un administrador del repositorio):
-**Settings → Pages → Build and deployment → Source: GitHub Actions**.
-También se puede lanzar manualmente desde la pestaña **Actions → Desplegar en GitHub Pages → Run workflow**.
-
-## Autor
-
-Proyecto desarrollado como ejercicio académico de frontend con Angular.
+Proyecto académico de desarrollo frontend enfocado en Angular, TypeScript, componentes reutilizables, navegación, gestión de estado y persistencia de información en el navegador.
